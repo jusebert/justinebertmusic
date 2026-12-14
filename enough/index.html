@@ -48,6 +48,15 @@ h1{font:700 clamp(56px,11vw,104px)/.95 Caveat,cursive;margin:0;color:var(--light
 .hint{margin:10px 0 0;font-size:14px;color:var(--soft);max-width:420px}
 .about{margin:28px 0 0;max-width:34em}
 .lyric{margin:22px 0 0;padding-left:16px;border-left:3px solid var(--light);font:600 clamp(22px,3vw,28px)/1.25 Caveat,cursive;color:var(--ink)}
+.peek{display:flex;align-items:center;gap:14px;margin:22px 0 0;padding:10px 16px 10px 10px;background:var(--bg2);border-radius:999px;max-width:420px}
+.peek button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--light);color:var(--bg);display:grid;place-items:center;cursor:pointer}
+.peek button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.peek button svg{width:18px;height:18px}
+.peek .meta{flex:1;display:flex;flex-direction:column;gap:6px}
+.peek .label{font:500 15px/1.2 Inter,sans-serif}
+.peek .label span{color:var(--soft)}
+.peek .track{height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.peek .fill{height:100%;width:0;background:var(--light)}
 footer{grid-column:1/-1;font-size:13px;color:var(--soft);text-align:center;padding-top:8px}
 @media(prefers-reduced-motion:no-preference){.cover{animation:rise .7s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
 </style>
@@ -75,6 +84,15 @@ footer{grid-column:1/-1;font-size:13px;color:var(--soft);text-align:center;paddi
     <p class="by">Justin Ebert</p>
     <p class="date" id="date">Out everywhere Friday 18 December</p>
     <div class="count" id="count" aria-live="polite"></div>
+
+    <div class="peek">
+      <button type="button" id="peekBtn" aria-label="Play a sneak peek of Enough"><svg id="peekIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg></button>
+      <div class="meta">
+        <div class="label">Hear a sneak peek <span id="peekTime">· 0:22</span></div>
+        <div class="track"><div class="fill" id="peekFill"></div></div>
+      </div>
+      <audio id="peekAudio" src="sneak-peek-verse.mp3" preload="none"></audio>
+    </div>
 
     <a class="btn" id="cta" href="https://distrokid.com/hyperfollow/justinebert/enough-3" rel="noopener">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0b1a0f"/><path d="M6.5 9.3c3.7-1.1 8-.8 11.2 1M7 12.4c3.1-.9 6.6-.6 9.3.9M7.6 15.3c2.5-.7 5.2-.5 7.4.7" stroke="#1ed760" stroke-width="1.7" fill="none" stroke-linecap="round"/></svg>
@@ -107,6 +125,19 @@ footer{grid-column:1/-1;font-size:13px;color:var(--soft);text-align:center;paddi
     return true;
   };
   if (tick()) { const t = setInterval(() => { if (!tick()) clearInterval(t); }, 30000); }
+}
+</script>
+<script>
+{
+  const a = document.getElementById('peekAudio'), b = document.getElementById('peekBtn');
+  const icon = document.getElementById('peekIcon'), fill = document.getElementById('peekFill'), tm = document.getElementById('peekTime');
+  const PLAY = '<path d="M7 4.5v15l13-7.5z" fill="currentColor"/>', PAUSE = '<path d="M6 4.5h4v15H6zM14 4.5h4v15h-4z" fill="currentColor"/>';
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  b.addEventListener('click', () => { a.paused ? a.play() : a.pause(); });
+  a.addEventListener('play', () => { icon.innerHTML = PAUSE; b.setAttribute('aria-label', 'Pause the sneak peek'); });
+  a.addEventListener('pause', () => { icon.innerHTML = PLAY; b.setAttribute('aria-label', 'Play a sneak peek of Enough'); });
+  a.addEventListener('timeupdate', () => { if (a.duration) { fill.style.width = (a.currentTime / a.duration * 100) + '%'; tm.textContent = '· ' + fmt(a.duration - a.currentTime); } });
+  a.addEventListener('ended', () => { fill.style.width = '0'; tm.textContent = '· 0:22'; a.currentTime = 0; });
 }
 </script>
 </body>
